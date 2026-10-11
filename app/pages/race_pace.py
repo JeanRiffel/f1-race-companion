@@ -34,6 +34,11 @@ def render() -> None:
         st.info("Not enough clean green-flag laps on slick tyres to estimate degradation.")
     else:
         st.plotly_chart(degradation_chart(degradation), width="stretch")
+        if degradation.SecondsPerLap.lt(0).any():
+            st.caption(
+                "A negative value means laps got quicker as the tyre aged. That usually means the "
+                "track was gaining grip faster than the tyre wore, or the fuel estimate is too big."
+            )
         st.dataframe(
             degradation,
             hide_index=True,

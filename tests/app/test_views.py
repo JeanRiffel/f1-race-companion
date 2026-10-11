@@ -258,3 +258,11 @@ def test_race_pace_page_with_clean_laps(app_services, monkeypatch):
     assert app.dataframe[1].value.Driver.tolist() == ["AAA", "BBB", "CCC", "DDD"]
     assert app.dataframe[1].value.MedianLapSeconds.tolist()[:1] == ["1:30.400"]
     assert not app.info
+
+
+def test_race_pace_explains_negative_degradation(app_services, monkeypatch):
+    monkeypatch.setattr(app_services, "get_race", lambda *args: pace_race(fuel_s_per_lap=0.2))
+    app = shell(year="2024", round="3").switch_page("pages/race_pace.py").run()
+    assert not app.exception
+    assert app.dataframe[0].value.SecondsPerLap.lt(0).all()
+    assert any("negative value" in item.value for item in app.caption)
