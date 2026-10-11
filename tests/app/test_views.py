@@ -5,7 +5,7 @@ from datetime import date
 import pandas as pd
 import pytest
 from conftest import APP
-from factories import race_data, telemetry
+from factories import pace_race, race_data, telemetry
 from streamlit.testing.v1 import AppTest
 
 
@@ -27,6 +27,7 @@ def shell(**query):
         ("recap", "Final classification"),
         ("strategy", "Tyre strategy"),
         ("head_to_head", "Head-to-head"),
+        ("race_pace", "Tyre degradation"),
     ],
 )
 def test_each_page(app_services, page, heading):
@@ -40,6 +41,9 @@ def test_each_page(app_services, page, heading):
         assert len(app.dataframe) == 2
     elif page == "strategy":
         assert app.dataframe[0].value.Stops.tolist() == [1, 1, 0, 0]
+    elif page == "race_pace":
+        assert any("Not enough clean" in item.value for item in app.info)
+        assert len(app.get("plotly_chart")) == 0
     else:
         assert len(app.metric) == 2
         assert len(app.get("plotly_chart")) == 1
@@ -142,7 +146,7 @@ def test_all_empty_seasons(app_services, monkeypatch):
     assert any("No completed races are available" in item.value for item in app.info)
 
 
-@pytest.mark.parametrize("page", ["recap", "strategy", "head_to_head"])
+@pytest.mark.parametrize("page", ["recap", "strategy", "head_to_head", "race_pace"])
 def test_friendly_race_error(app_services, monkeypatch, page):
     app = shell()
 
@@ -201,7 +205,7 @@ def test_telemetry_error_per_driver(app_services, monkeypatch, failed_driver):
     assert len(app.get("plotly_chart")) == 0
 
 
-@pytest.mark.parametrize("page", ["recap", "strategy", "head_to_head"])
+@pytest.mark.parametrize("page", ["recap", "strategy", "head_to_head", "race_pace"])
 def test_partial_data(app_services, monkeypatch, page):
     race = race_data()
     partial = app_services.RaceData(
@@ -235,3 +239,22 @@ def test_one_driver(app_services, monkeypatch):
     app = shell().switch_page("pages/head_to_head.py").run()
     assert not app.exception
     assert app.warning[0].value == "Pick two different drivers."
+
+
+def test_recap_story(app_services):
+    app = shell(year="2023", round="5")
+    assert not app.exception
+    assert app.subheader[0].value == "Story of the race"
+    assert app.markdown[0].value.startswith("- Driver AAA (Team One) won from 2nd on the grid.")
+
+
+def test_race_pace_page_with_clean_laps(app_services, monkeypatch):
+    monkeypatch.setattr(app_services, "get_race", lambda *args: pace_race())
+    app = shell(year="2024", round="3").switch_page("pages/race_pace.py").run()
+    assert not app.exception
+    assert [item.value for item in app.subheader] == ["Tyre degradation", "Race pace vs. result"]
+    assert len(app.get("plotly_chart")) == 2
+    assert app.dataframe[0].value.Compound.tolist() == ["MEDIUM", "HARD"]
+    assert app.dataframe[1].value.Driver.tolist() == ["AAA", "BBB", "CCC", "DDD"]
+    assert app.dataframe[1].value.MedianLapSeconds.tolist()[:1] == ["1:30.400"]
+    assert not app.info

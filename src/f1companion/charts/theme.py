@@ -4,9 +4,13 @@ import plotly.graph_objects as go
 
 DEFAULT_TEAM_COLOR = "#888888"
 COMPOUND_COLORS = {
+    "HYPERSOFT": "#f06292",
+    "ULTRASOFT": "#8e24aa",
+    "SUPERSOFT": "#ff7043",
     "SOFT": "#e53935",
     "MEDIUM": "#fbc02d",
     "HARD": "#eeeeee",
+    "SUPERHARD": "#fb8c00",
     "INTERMEDIATE": "#43a047",
     "WET": "#1e88e5",
     "UNKNOWN": "#888888",

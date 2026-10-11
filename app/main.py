@@ -1,4 +1,4 @@
-"""Shared race selector, URL state, and navigation for the core views."""
+"""Shared race selector, URL state, and navigation for the race views."""
 
 from datetime import date
 
@@ -68,6 +68,7 @@ def main() -> None:
         [
             st.Page("pages/recap.py", title="Recap", icon="🏁", default=True),
             st.Page("pages/strategy.py", title="Strategy", icon="🛞"),
+            st.Page("pages/race_pace.py", title="Race pace", icon="⏱️"),
             st.Page("pages/head_to_head.py", title="Head-to-head", icon="⚖️"),
         ]
     )
