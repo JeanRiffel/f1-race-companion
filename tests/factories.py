@@ -77,3 +77,64 @@ def telemetry() -> pd.DataFrame:
             Gear=[2, 5],
         )
     ).astype(schema.TELEMETRY)
+
+
+def pace_race(fuel_s_per_lap: float = 0.06) -> RaceData:
+    """Build 20 laps with exact linear wear: MEDIUM 0.1 s/lap to lap 10, then HARD 0.05 s/lap.
+
+    Corrected base pace is AAA 90.0, BBB 90.3, CCC 90.6 seconds. BBB wins ahead of AAA and CCC,
+    DDD retires after four laps, everyone pits on lap 10, and lap 15 is under a Safety Car.
+    """
+    drivers = ["AAA", "BBB", "CCC", "DDD"]
+    teams = ["Team One", "Team One", "Team Two", "Team Three"]
+    results = pd.DataFrame(
+        [
+            dict(
+                DriverNumber=str(i + 1),
+                Driver=d,
+                FullName=f"Driver {d}",
+                Team=teams[i],
+                TeamColor=["#112233", "#112233", "#445566", "#778899"][i],
+                GridPosition=[2, 1, 3, 4][i],
+                Position=[2, 1, 3, 4][i],
+                ClassifiedPosition=["2", "1", "3", "R"][i],
+                Status="Engine" if i == 3 else "Finished",
+                Points=[18.0, 25.0, 15.0, 0.0][i],
+                LapsCompleted=4 if i == 3 else 20,
+            )
+            for i, d in enumerate(drivers)
+        ]
+    ).astype(schema.RESULTS)
+    rows = []
+    for i, d in enumerate(drivers):
+        for lap in range(1, 5 if i == 3 else 21):
+            first = lap <= 10
+            life = lap if first else lap - 10
+            wear = (0.1 if first else 0.05) * life
+            rows.append(
+                dict(
+                    Driver=d,
+                    DriverNumber=str(i + 1),
+                    Team=teams[i],
+                    LapNumber=lap,
+                    Position=[2, 1, 3, 4][i],
+                    LapTimeSeconds=90 + 0.3 * i + wear + fuel_s_per_lap * (20 - lap),
+                    Stint=1 if first else 2,
+                    Compound="MEDIUM" if first else "HARD",
+                    TyreLife=float(life),
+                    FreshTyre=True,
+                    IsPitInLap=lap == 10,
+                    IsPitOutLap=lap == 11,
+                    TrackStatus="4" if lap == 15 else "1",
+                    IsAccurate=True,
+                    Deleted=False,
+                )
+            )
+    laps = pd.DataFrame(rows).astype(schema.LAPS)
+    return RaceData(
+        RaceInfo(2024, 3, "Pace Grand Prix", "Country", "Circuit", date(2024, 3, 3)),
+        laps,
+        results,
+        schema.empty_frame(schema.TRACK_STATUS),
+        schema.empty_frame(schema.RACE_CONTROL),
+    )
