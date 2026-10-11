@@ -13,8 +13,8 @@ MVP progress:
 - [x] **Race recap:** position changes by lap, final results, safety cars and retirements
 - [x] **Strategy:** tire stints and pit stops per driver as a timeline
 - [x] **Head-to-head:** compare two drivers' fastest laps (speed, throttle, brake by distance)
-- [ ] **Race pace analysis:** tire degradation per compound and race pace vs. finishing position
-- [ ] **Story of the race:** a short plain-English summary generated from the data
+- [x] **Race pace analysis:** tire degradation per compound and race pace vs. finishing position ([method](docs/race-pace-method.md))
+- [x] **Story of the race:** a short plain-English summary generated from the data
 
 ## Run locally
 
@@ -55,7 +55,14 @@ Python, [FastF1](https://docs.fastf1.dev), pandas, numpy, Streamlit, Plotly, pyt
 
 ## Limitations
 
-_To be documented as features land._
+- Lap data is available from the 2018 season onward, and only for the race session.
+- Safety Car and VSC periods use lap-level track status, so a condition that starts mid-lap marks
+  the whole lap.
+- Head-to-head telemetry uses each driver's recorded personal-best lap, which can differ from the
+  fastest valid lap when timing data is incomplete.
+- Race pace and tire degradation are estimates. They assume a fixed fuel effect and ignore track
+  evolution, traffic, and tire management. See [the method](docs/race-pace-method.md).
+- The first load of a race can take a minute while FastF1 downloads and caches it.
 
 ## Credits and disclaimer
 

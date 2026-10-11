@@ -1,6 +1,6 @@
 # Phase 4 spec: race pace analysis and story of the race
 
-Status: in progress (the human approved the plan in the session that wrote this spec)
+Status: in review (the human approved the plan in the session that wrote this spec)
 Author: jeanriffel1
 Implementer: Claude Code
 Reviewer: Codex, or a new Claude Code session that did not write this code
@@ -43,7 +43,8 @@ Pure functions on project-schema frames. They import only pandas, numpy, and
    `TyreLife`;
 2. not a pit in-lap or out-lap, and not lap 1;
 3. green flag: `TrackStatus` contains none of `4`, `5`, `6`, `7` (`<NA>` status is dropped);
-4. on a slick compound (`SOFT`, `MEDIUM`, `HARD`);
+4. on a dry compound: `SOFT`, `MEDIUM`, `HARD`, or the names used until 2018 (`HYPERSOFT`,
+   `ULTRASOFT`, `SUPERSOFT`, `SUPERHARD`), found when checking the 2018 Australian Grand Prix;
 5. no slower than 107% of that driver's median lap among the laps passing rules 1-4.
 
 `CorrectedSeconds = LapTimeSeconds - fuel_s_per_lap * (last lap of the race - LapNumber)`, where the
@@ -57,15 +58,17 @@ Columns `Driver` (string), `Team` (string), `Stint` (Int64), `Compound` (string)
 
 **`compound_degradation(stint_deg) -> DataFrame`**: one row per compound present. Columns `Compound`
 (string), `SecondsPerLap` (float64, median of stint slopes), `Stints` (Int64), `Laps` (Int64, total
-clean laps), `MaxTyreLife` (float64). Ordered SOFT, MEDIUM, HARD.
+clean laps), `MaxTyreLife` (float64). Ordered softest first.
 
 **`race_pace(laps, results, *, fuel_s_per_lap, min_laps) -> DataFrame`**: one row per driver in
 `results`. Columns `Driver` (string), `Team` (string), `FinishPosition` (Int64, `results.Position`),
 `PaceRank` (Int64, 1 = lowest median corrected lap), `MedianLapSeconds` (float64), `GapSeconds`
-(float64, to the best median), `CleanLaps` (Int64), `PositionsVsPace` (Int64,
+(float64, to the best ranked median), `CleanLaps` (Int64), `PositionsVsPace` (Int64,
 `PaceRank - FinishPosition`, positive means the driver finished ahead of their pace rank). Drivers
-with fewer than `min_laps` clean laps get `<NA>` pace columns. Sorted by `PaceRank`, unranked drivers
-last in results order. Ties rank by `min` method.
+with fewer than `min_laps` clean laps get `<NA>` pace columns. Only classified finishers (numeric
+`ClassifiedPosition`) are ranked; retired drivers keep `MedianLapSeconds` but get `<NA>` rank, gap,
+and `PositionsVsPace`. Sorted by `PaceRank`, unranked drivers last in results order. Ties rank by
+`min` method.
 
 ### Analysis: `src/f1companion/analysis/story.py`
 
@@ -81,10 +84,12 @@ missing; empty inputs return `[]`.
    "The race ran without a safety car or red flag." when lap data exists.
 5. Retirements: names when there are up to three, otherwise a count.
 6. The most common stop count among finishers and the winner's compound sequence.
-7. Best race pace, and the driver who finished furthest ahead of their pace rank (at least 2).
+7. Best race pace, and the driver who finished furthest ahead of their pace rank (at least 2). A
+   margin under 0.05 s per lap reads "virtually level with" the next driver.
 
 ### Charts: `src/f1companion/charts/pace.py`
 
+- `COMPOUND_COLORS` in `charts/theme.py` gains distinct colours for the pre-2019 dry compounds.
 - **`degradation_chart(compound_deg)`**: one line per compound, `x` = tyre age `0..MaxTyreLife`, `y`
   = `SecondsPerLap * age` ("time lost vs. a fresh tyre"), `COMPOUND_COLORS`, shared `LEGEND`.
   `empty_chart()` when empty.
@@ -97,7 +102,8 @@ missing; empty inputs return `[]`.
 
 - New page `app/pages/race_pace.py` titled "Race pace": race header; "Tyre degradation" chart and
   table; "Race pace vs. result" chart and table; captions explaining the terms; an expander "How is
-  this calculated?"; `st.info` messages when there is not enough clean data.
+  this calculated?"; `st.info` messages when there is not enough clean data; a caption explaining
+  negative degradation values when any are shown.
 - `app/main.py` registers it after Strategy.
 - `app/pages/recap.py` shows "Story of the race" first, as a bullet list.
 
@@ -138,6 +144,7 @@ missing; empty inputs return `[]`.
 ## Open questions
 
 - The fuel effect is a fixed 0.06 s per lap. It cannot be separated from tyre wear inside a stint,
-  so a fixed value is the documented assumption. Revisit if real races give implausible slopes.
-- Whether `PositionsVsPace` should exclude retirements is left as is. Retirees keep their
-  classified `Position`, so they usually show a large negative value, which the page explains.
+  so a fixed value is the documented assumption. Revisit if real races give implausible slopes
+  (2018 Australia gives slightly negative slopes, explained on the page as track evolution).
+- Resolved during implementation: retirements are not ranked. On the 2024 British Grand Prix a
+  driver who retired during the dry first part had the best median lap, which misled the story.

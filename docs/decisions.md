@@ -93,3 +93,31 @@ tool-agnostic `AGENTS.md`, which Codex reads natively. `CLAUDE.md` imports it wi
 tools. Roles (planner, implementer, reviewer) are assigned per spec rather than per
 tool, and concurrent agents use separate worktrees. No orchestration tooling yet:
 hand-offs go through specs, commits, and PRs.
+
+## 2026-10-11: Fixed fuel correction for race pace
+
+Within a stint, tyre age and lap number rise together, so fuel burn and tyre wear cannot be
+separated from lap times alone. The analysis assumes a fixed 0.06 s per lap of fuel on board
+(about 1.9 kg per lap at about 0.03 s per kg) and exposes it as `fuel_s_per_lap`. A fitted model
+was rejected because it would not be identifiable from one race. See `docs/race-pace-method.md`.
+
+## 2026-10-11: Clean laps and median stint slopes
+
+Degradation and pace use only accurate, undeleted, green-flag laps on dry tyres, excluding lap 1,
+pit laps, and laps slower than 107% of the driver's median. Each stint with five or more clean
+laps gets a least-squares slope, and each compound reports the median slope, so one unusual stint
+cannot dominate. Pre-2019 dry compound names (hypersoft to superhard) count as dry tyres and get
+their own colours so older seasons work.
+
+## 2026-10-11: Rank race pace among classified finishers only
+
+Checked on the 2024 British Grand Prix: a driver who retired during the dry first part had the best
+median lap, which made the comparison and the race story misleading. Retired drivers keep their
+median lap but get no pace rank, gap, or places-vs-pace value.
+
+## 2026-10-11: Race story as a list of sentences
+
+`race_story` returns `list[str]` rather than a DataFrame, like `format_lap_time` returns a string,
+because its only consumer renders text. Each rule skips itself when its data is missing. Pace
+margins under 0.05 s per lap are described as "virtually level", because a smaller difference
+between medians is noise.
