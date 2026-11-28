@@ -1,5 +1,7 @@
 # F1 Race Companion
 
+![F1 Race Companion](docs/images/thumbnail.png)
+
 Understand any Formula 1 race in under a minute: what happened, why, and who was fastest.
 
 **Live demo:** _coming soon_
