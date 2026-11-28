@@ -4,7 +4,13 @@ import streamlit as st
 
 import services
 from components.race_header import race_header
-from f1companion.analysis import driver_colors, final_results, key_events, position_by_lap
+from f1companion.analysis import (
+    driver_colors,
+    final_results,
+    key_events,
+    position_by_lap,
+    race_story,
+)
 from f1companion.charts import position_chart
 
 
@@ -15,6 +21,13 @@ def render() -> None:
     except services.F1DataError as err:
         services.show_data_error(err)
     race_header(race.info)
+    st.subheader("Story of the race")
+    story = race_story(race.laps, race.results)
+    if story:
+        st.markdown("\n".join(f"- {sentence}" for sentence in story))
+        st.caption("Generated automatically from the timing data.")
+    else:
+        st.info("There is not enough data to summarise this race.")
     st.subheader("Final classification")
     st.caption(
         "Grid is the starting position; positions gained is grid minus finishing position. "

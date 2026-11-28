@@ -66,6 +66,11 @@ without importing presentation or network libraries.
 | `analysis/strategy.py` | Tyre stints, numbered pit stops, finishing-order stop summary |
 | `analysis/head_to_head.py` | Accurate undeleted fastest laps and distance-grid interpolation |
 | `analysis/formatting.py` | Readable lap times rounded to milliseconds |
+| `analysis/pace.py` | Clean fuel-corrected laps, tyre degradation per stint and compound, race pace vs. result |
+| `analysis/story.py` | Rule-based plain-English race summary built from the other analysis functions |
+
+The race pace method, assumptions, and limitations are explained in
+[`race-pace-method.md`](race-pace-method.md).
 
 ## Charts
 
@@ -75,10 +80,11 @@ use dashed lines, and empty inputs return annotated figures.
 
 | Module | Responsibility |
 |---|---|
-| `charts/theme.py` | Compound colours, fallback driver colour, horizontal legend, empty figures |
+| `charts/theme.py` | Compound colours (including pre-2019 dry names), fallback driver colour, horizontal legend, empty figures |
 | `charts/positions.py` | Position traces, starting grid at lap zero, leader on top |
 | `charts/strategy.py` | Horizontal compound traces in finishing order |
 | `charts/telemetry.py` | Shared-distance speed, throttle, and step-line brake traces |
+| `charts/pace.py` | Time lost vs. a fresh tyre per compound; pace rank vs. finishing position |
 
 ## App
 
@@ -87,8 +93,9 @@ use dashed lines, and empty inputs return annotated figures.
 | `app/main.py` | Shared race selector, season fallback, URL state, explicit navigation |
 | `app/services.py` | Cached public data API wrappers and friendly known-error presentation |
 | `app/components/race_header.py` | Race title, location/date, shared disclaimer |
-| `app/pages/recap.py` | Final classification, position chart, key events and explanations |
+| `app/pages/recap.py` | Race story, final classification, position chart, key events and explanations |
 | `app/pages/strategy.py` | Tyre timeline and complete driver pit-stop summary |
+| `app/pages/race_pace.py` | Degradation and race pace charts and tables, method explanation |
 | `app/pages/head_to_head.py` | Driver selection, lap-time metrics, separate telemetry requests |
 
 FastF1's disk cache remains in the data layer; `st.cache_data` now wraps the public

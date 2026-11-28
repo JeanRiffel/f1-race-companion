@@ -5,10 +5,11 @@ themselves live in [`AGENTS.md`](../AGENTS.md). This page explains how to apply 
 
 ## 1. What this repository is
 
-A Streamlit app that explains one Formula 1 race at a time: a recap (positions, results, key events),
-tire strategy, and a head-to-head telemetry comparison. Phase 4 will add an original race-pace
-analysis and a rule-based "story of the race". Data comes from [FastF1](https://docs.fastf1.dev). It
-is also a portfolio project, so tests, docs, and recorded decisions are part of every change.
+A Streamlit app that explains one Formula 1 race at a time: a recap with a rule-based "story of the
+race" (positions, results, key events), tire strategy, an original race-pace and tire-degradation
+analysis, and a head-to-head telemetry comparison. Data comes from
+[FastF1](https://docs.fastf1.dev). It is also a portfolio project, so tests, docs, and recorded
+decisions are part of every change.
 
 ## 2. Environment setup
 
